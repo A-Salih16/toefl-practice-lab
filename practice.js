@@ -66,7 +66,7 @@ export function setupPractice({page, controls, navigation, hosted, escapeHtml}) 
       (listening || speaking ? '' : '<button class="primary" data-drill-action="submit">Submit</button>');
     page.innerHTML = `<div class="task-heading"><p class="overline">${task.section} · ${escapeHtml(task.title)}</p><h1>${escapeHtml(task.topic)}</h1>
       ${task.kind === 'writing' ? '' : `<p>${escapeHtml(task.prompt)}</p>`}${hint ? `<p class="subtle">${hint}</p>` : ''}</div>
-      ${listening || speaking ? `<section class="panel prompt-pane task-panel"><p id="media-status" role="status"></p>
+      ${listening || speaking ? `<section class="panel prompt-pane task-panel"><div id="media-status" role="status"></div>
         <button class="primary" data-drill-action="${speaking ? 'record' : 'play'}">${speaking ? 'Play prompt and record' : 'Play audio'}</button>
         ${speaking ? '<button data-drill-action="end-recording" hidden>Finish response</button>' : ''}</section>` : responseMarkup(task, answers)}`;
     if (!speaking || deadline === null) window.scrollTo(0, 0);
@@ -146,12 +146,23 @@ export function setupPractice({page, controls, navigation, hosted, escapeHtml}) 
     try {
       await play(attempt.task.script);
       if (active !== attempt) return;
-      attempt.deadline = Date.now() + attempt.task.seconds * 1000;
-      renderTask();
+      startListeningQuestions();
     } catch {
-      status.textContent = 'Audio could not play. Try again.';
+      if (active !== attempt) return;
+      showTextPrompt(status, attempt.task.script, 'start-questions', 'Start questions');
       button.disabled = false;
     }
+  }
+
+  function startListeningQuestions() {
+    active.deadline = Date.now() + active.task.seconds * 1000;
+    renderTask();
+  }
+
+  function showTextPrompt(status, script, action, label) {
+    const text = Array.isArray(script) ? script.join('\n\n') : script;
+    status.innerHTML = `<p>Audio could not play.</p><details><summary>Read prompt</summary>
+      <p class="prose">${escapeHtml(text)}</p><button data-drill-action="${action}">${label}</button></details>`;
   }
 
   async function playCue() {
@@ -169,7 +180,7 @@ export function setupPractice({page, controls, navigation, hosted, escapeHtml}) 
     gain.disconnect();
   }
 
-  async function startRecording(button) {
+  async function startRecording(button, readPrompt = false) {
     const attempt = active;
     const request = ++playRequest;
     const item = attempt.task.items[attempt.index];
@@ -191,8 +202,17 @@ export function setupPractice({page, controls, navigation, hosted, escapeHtml}) 
         }
         stream = microphone;
       }
-      status.textContent = 'Listen to the prompt.';
-      await play(item.text);
+      if (!readPrompt) {
+        status.textContent = 'Listen to the prompt.';
+        try {
+          await play(item.text);
+        } catch {
+          if (active !== attempt || request !== playRequest) return;
+          showTextPrompt(status, item.text, 'record-text', 'Start recording');
+          button.disabled = false;
+          return;
+        }
+      }
       if (active !== attempt || request !== playRequest) return;
       await playCue();
       if (active !== attempt || request !== playRequest) return;
@@ -343,7 +363,9 @@ export function setupPractice({page, controls, navigation, hosted, escapeHtml}) 
     if (drillAction === 'save') { saveResult(currentResult); return; }
     if (!active) return;
     if (drillAction === 'play') playListening(button);
+    if (drillAction === 'start-questions') startListeningQuestions();
     if (drillAction === 'record') startRecording(button);
+    if (drillAction === 'record-text') startRecording(button, true);
     if (drillAction === 'end-recording') endRecording();
     if (drillAction === 'submit') finish(Date.now() >= active.deadline);
     if (sentence === undefined || Date.now() >= active.deadline) return;

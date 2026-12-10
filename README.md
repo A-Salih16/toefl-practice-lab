@@ -14,7 +14,7 @@ cd toefl-practice-lab
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open [http://127.0.0.1:8000](http://127.0.0.1:8000). The demo uses the browser's English text-to-speech voices for prompts. Speaking practice requires microphone permission. Recordings can be played back and downloaded during the session.
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000). The demo uses the browser's English text-to-speech voices. If playback is unavailable, use **Read prompt**. Speaking practice requires microphone permission. Recordings can be played back and downloaded during the session.
 
 On Windows, run `start-practice-lab.bat` in the project folder to start the same server.
 
