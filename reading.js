@@ -11,7 +11,7 @@ const draftKey = 'reading-lab-draft-v1';
 const byId = new Map(passages.map(passage => [passage.id, passage]));
 const modeNames = {practice: 'Untimed', timed: 'Timed', sprint: 'Timed'};
 const archiveUrl = hosted ? 'http://127.0.0.1:8765/?archive=1' : '/?archive=1';
-const archiveLabel = hosted ? 'Local test archive' : 'Test archive';
+const archiveLabel = hosted ? 'Local archive' : 'Archive';
 const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 })[char]);
@@ -71,27 +71,21 @@ function renderHome() {
     modules.get(task.title).push({attribute: 'data-practice', id: task.id, label: task.topic, duration: taskTime(task)});
   }
   page.innerHTML = `<section class="home-head">
-      <div class="practice-intro">
-        <div><h1>TOEFL practice</h1><p>Timed exercises for Reading, Listening, Speaking and Writing.</p></div>
-        <div class="practice-total"><strong>${setTasks.length + selectedPassages.length}</strong><span>exercises in this set</span></div>
-      </div>
-      <div class="practice-heading"><h2>Choose a section</h2>
+      <div class="practice-heading"><h1>Practice</h1>
         <details class="utility-menu set-picker">
-          <summary>${hardSet ? 'Hard Set' : 'Standard'}</summary>
+          <summary>${hardSet ? 'Hard set' : 'Standard set'}</summary>
           <div class="menu-items" role="group" aria-label="Practice set">
             <button data-set="standard" aria-pressed="${!hardSet}">Standard</button>
-            <button data-set="hard" aria-pressed="${hardSet}">Hard Set</button>
+            <button data-set="hard" aria-pressed="${hardSet}">Hard</button>
           </div>
         </details>
       </div>
-      <div class="mode-picker" role="group" aria-label="TOEFL section">${sections.map(name => {
-        const count = setTasks.filter(task => task.section === name).length + (name === 'Reading' ? selectedPassages.length : 0);
-        return `<button data-section="${name}" aria-pressed="${section === name}"><strong>${name}</strong><span>${count} exercises</span></button>`;
-      }).join('')}</div>
+      <div class="mode-picker" role="group" aria-label="TOEFL section">${sections.map(name =>
+        `<button data-section="${name}" aria-pressed="${section === name}">${name}</button>`).join('')}</div>
     </section>
     ${resume ? `<section class="resume"><div><strong>Continue your session</strong><p class="subtle">${resume.title}</p></div>
       <button class="primary" data-action="resume">Resume</button></section>` : ''}
-    <section aria-labelledby="module-list-title"><h2 id="module-list-title" class="module-list-title">${section} modules</h2>
+    <section aria-labelledby="module-list-title"><h2 id="module-list-title" class="module-list-title">${section} exercises</h2>
       ${Array.from(modules, ([title, entries]) => moduleMarkup(title, entries)).join('')}</section>`;
 }
 

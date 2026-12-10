@@ -4,3 +4,4 @@ __pycache__/
 .env.*
 *.pyc
 /practice-audio/kokoro-*/
+/kokoro-audio/

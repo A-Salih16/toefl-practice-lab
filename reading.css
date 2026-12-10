@@ -70,17 +70,12 @@ h3 { font-size: 1.1rem; }
 .subtle { color: var(--muted); }
 .overline { color: var(--teal); font-weight: 730; margin-bottom: .45rem; }
 .home-head, .resume { margin-bottom: 1.5rem; }
-.practice-intro { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.2rem; padding: clamp(1.3rem, 4vw, 2.4rem); margin-bottom: 1.8rem; border-radius: 16px; background: var(--deep); color: white; }
-.practice-intro h1 { font-size: clamp(2rem, 5vw, 3.35rem); line-height: 1.06; letter-spacing: -.05em; }
-.practice-intro p { margin: 0; color: #e3eee7; }
-.practice-total { display: grid; gap: .1rem; padding: .75rem 1rem; border: 1px solid #75a091; border-radius: 10px; font-size: .875rem; }
-.practice-total strong { font-size: 1.75rem; line-height: 1; }
-.mode-picker { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .7rem; margin-top: .9rem; }
-.mode-picker button { display: grid; gap: .22rem; min-height: 4.2rem; padding: .7rem .85rem; text-align: left; }
-.mode-picker button span { color: var(--muted); font-size: .8rem; font-weight: 500; }
-.mode-picker button[aria-pressed="true"] { border-color: var(--teal); background: var(--surface); }
+.mode-picker { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem; margin-top: 1rem; padding: .3rem; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
+.mode-picker button { min-height: 2.65rem; padding: .45rem .25rem; border-color: transparent; }
+.mode-picker button[aria-pressed="true"] { color: var(--paper); border-color: var(--teal); background: var(--teal); }
 .practice-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem 1rem; }
-.practice-heading h2, .module-list-title { font-size: 1.08rem; margin: 0; }
+.practice-heading h1 { margin: 0; }
+.module-list-title { font-size: 1.08rem; margin: 0; }
 .module-list-title { margin-bottom: .65rem; }
 .utility-menu { position: relative; }
 .utility-menu > summary { padding: .55rem .8rem; color: var(--deep); background: var(--paper); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; font-weight: 650; }

@@ -110,17 +110,26 @@ export function setupPractice({page, controls, navigation, hosted, escapeHtml}) 
       <p id="practice-words" class="subtle">${wordCount(text)} words</p></section></div>`;
   }
 
-  async function play(script) {
-    const synth = window.speechSynthesis;
-    if (!synth || !window.SpeechSynthesisUtterance) throw new Error('Speech is unavailable.');
-    const lines = Array.isArray(script) ? script : [script];
-    const voices = synth.getVoices().filter(voice => voice.localService && voice.lang.startsWith('en'));
+  async function play(id, script) {
     const controller = new AbortController();
-    cancelSpeech = () => {
-      controller.abort();
-      synth.cancel();
-    };
+    cancelSpeech = () => controller.abort();
     try {
+      const audio = new Audio(new URL(`./kokoro-audio/${id}.mp3`, import.meta.url).href);
+      const played = await new Promise(resolve => {
+        controller.signal.addEventListener('abort', () => {
+          audio.pause();
+          resolve(false);
+        }, {once: true});
+        audio.onended = () => resolve(true);
+        audio.onerror = () => resolve(false);
+        audio.play().catch(() => resolve(false));
+      });
+      if (played || controller.signal.aborted) return;
+      const synth = window.speechSynthesis;
+      if (!synth || !window.SpeechSynthesisUtterance) throw new Error('Speech is unavailable.');
+      controller.signal.addEventListener('abort', () => synth.cancel(), {once: true});
+      const lines = Array.isArray(script) ? script : [script];
+      const voices = synth.getVoices().filter(voice => voice.localService && voice.lang.startsWith('en'));
       for (const [index, line] of lines.entries()) {
         if (controller.signal.aborted) return;
         const utterance = new SpeechSynthesisUtterance(line);
@@ -144,7 +153,7 @@ export function setupPractice({page, controls, navigation, hosted, escapeHtml}) 
     button.disabled = true;
     status.textContent = 'Playing audio…';
     try {
-      await play(attempt.task.script);
+      await play(attempt.task.id, attempt.task.script);
       if (active !== attempt) return;
       startListeningQuestions();
     } catch {
@@ -205,7 +214,7 @@ export function setupPractice({page, controls, navigation, hosted, escapeHtml}) 
       if (!readPrompt) {
         status.textContent = 'Listen to the prompt.';
         try {
-          await play(item.text);
+          await play(item.audio, item.text);
         } catch {
           if (active !== attempt || request !== playRequest) return;
           showTextPrompt(status, item.text, 'record-text', 'Start recording');

@@ -1,4 +1,4 @@
-"""Regenerate the original Listening MP3s with Kokoro 82M."""
+"""Generate Listening and Speaking prompts with Kokoro 82M."""
 
 import argparse
 import json
@@ -19,13 +19,14 @@ SAMPLE_RATE = 24_000
 VOICES = ('af_heart', 'am_michael')
 
 
-def listening_scripts():
+def prompt_scripts(practice_dir):
     source = """
         import {tasks} from './practice-bank.js';
-        console.log(JSON.stringify(tasks.filter(task => task.section === 'Listening' && task.script)
-          .map(task => ({id: task.id, script: task.script}))));
+        console.log(JSON.stringify(tasks.flatMap(task => task.script
+          ? [{id: task.id, script: task.script}]
+          : (task.items ?? []).map(item => ({id: item.audio, script: item.text})))));
     """
-    result = subprocess.run(['node', '--input-type=module', '-e', source], cwd=ROOT, check=True,
+    result = subprocess.run(['node', '--input-type=module', '-e', source], cwd=practice_dir, check=True,
                             capture_output=True, encoding='utf-8')
     return json.loads(result.stdout)
 
@@ -59,18 +60,19 @@ def encode(samples, wav_path, mp3_path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--only', action='append', metavar='EXERCISE_ID', help='Generate only this ID. Repeat to select several.')
+    parser.add_argument('--only', action='append', metavar='PROMPT_ID', help='Generate only this prompt. Repeat to select several.')
+    parser.add_argument('--practice-dir', type=Path, default=ROOT, help='Folder containing practice-bank.js.')
     parser.add_argument('--model', type=Path, required=True, help='Path to the Kokoro ONNX model.')
     parser.add_argument('--voices', type=Path, required=True, help='Path to the Kokoro voice pack.')
     args = parser.parse_args()
-    scripts = listening_scripts()
+    scripts = prompt_scripts(args.practice_dir)
     if args.only:
         unknown = set(args.only) - {task['id'] for task in scripts}
         if unknown:
-            parser.error(f'Unknown Listening exercise: {", ".join(sorted(unknown))}')
+            parser.error(f'Unknown prompt: {", ".join(sorted(unknown))}')
         scripts = [task for task in scripts if task['id'] in args.only]
 
-    output = ROOT / 'practice-audio'
+    output = args.practice_dir / 'kokoro-audio'
     output.mkdir(exist_ok=True)
     ort.disable_telemetry_events()
     options = ort.SessionOptions()
@@ -84,10 +86,10 @@ def main():
             if not re.fullmatch(r'[a-z0-9-]+', exercise):
                 raise ValueError(f'Invalid exercise ID: {exercise!r}')
             samples = synthesize(kokoro, task['script'], 1.05 if exercise.startswith('hard-') else 1.0)
-            encode(samples, stage / 'track.wav', stage / f'{exercise}.mp3')
-            print(f'{exercise}: {len(samples) / SAMPLE_RATE:.1f}s', flush=True)
-        for track in stage.glob('*.mp3'):
+            track = stage / f'{exercise}.mp3'
+            encode(samples, stage / 'track.wav', track)
             track.replace(output / track.name)
+            print(f'{exercise}: {len(samples) / SAMPLE_RATE:.1f}s', flush=True)
 
 
 if __name__ == '__main__':
