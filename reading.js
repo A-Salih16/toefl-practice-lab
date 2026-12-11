@@ -5,13 +5,12 @@ import {setupPractice, taskTime} from './practice.js';
 const page = document.querySelector('#reading-app');
 const controls = document.querySelector('#controls');
 const hosted = document.body.dataset.hosted === 'true';
-const hasArchive = document.body.dataset.archive !== 'false';
+const archivePanel = document.querySelector('#archive-panel');
+const topbar = document.querySelector('.topbar');
 const historyKey = 'reading-lab-history-v1';
 const draftKey = 'reading-lab-draft-v1';
 const byId = new Map(passages.map(passage => [passage.id, passage]));
 const modeNames = {practice: 'Untimed', timed: 'Timed', sprint: 'Timed'};
-const archiveUrl = hosted ? 'http://127.0.0.1:8765/?archive=1' : '/?archive=1';
-const archiveLabel = hosted ? 'Local archive' : 'Archive';
 const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 })[char]);
@@ -38,11 +37,18 @@ function saveDraft() {
 }
 
 function navigation() {
-  controls.innerHTML = `${hasArchive ? `<details class="utility-menu">
-      <summary>${archiveLabel}</summary><div class="menu-items"><a class="action" href="${archiveUrl}">Open 7 archived tests</a></div>
-    </details>` : ''}
-    <button data-action="history">History</button>`;
+  controls.innerHTML = '<button data-action="history">History</button>';
+  if (archivePanel) archivePanel.hidden = view !== 'home';
 }
+
+document.addEventListener('archive-view', event => {
+  if (!archivePanel) return;
+  const active = event.detail !== 'home';
+  topbar.hidden = active;
+  page.hidden = active;
+  archivePanel.hidden = !active && view !== 'home';
+  archivePanel.classList.toggle('archive-active', active);
+});
 
 function moduleMarkup(title, entries) {
   const key = `${hardSet ? 'hard' : 'standard'}/${section}/${title}`;
@@ -119,6 +125,7 @@ function saveAndExit() {
 
 function renderExercise() {
   view = 'exercise';
+  if (archivePanel) archivePanel.hidden = true;
   const passage = byId.get(draft.passage);
   const {parts, blanks} = parsePassage(passage);
   const active = new Map(draft.slots.map((index, slot) => [index, slot]));
@@ -284,7 +291,7 @@ document.addEventListener('click', event => {
     if (!menu.contains(event.target)) menu.open = false;
   }
   const button = event.target.closest('button');
-  if (!button) return;
+  if (!button || !(page.contains(button) || controls.contains(button) || button.id === 'home')) return;
   const {action, section: chosenSection, set: chosenSet, passage, practice: activity, drillAction} = button.dataset;
   if (button.id === 'home' || action === 'home' || drillAction === 'exit') {
     if (view === 'exercise') saveAndExit();
@@ -294,7 +301,12 @@ document.addEventListener('click', event => {
   if (chosenSection) { section = chosenSection; renderHome(); }
   if (chosenSet) { hardSet = chosenSet === 'hard'; renderHome(); }
   if (passage) begin(passage);
-  if (activity) { view = 'drill'; section = tasks.find(task => task.id === activity).section; practice.start(activity); }
+  if (activity) {
+    view = 'drill';
+    if (archivePanel) archivePanel.hidden = true;
+    section = tasks.find(task => task.id === activity).section;
+    practice.start(activity);
+  }
   if (action === 'history') renderHistory();
   if (action === 'resume') resume();
   if (action === 'save-exit') saveAndExit();
