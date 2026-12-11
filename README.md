@@ -1,6 +1,6 @@
 # TOEFL Practice Lab
 
-30 timed TOEFL iBT practice exercises across Reading, Listening, Speaking, and Writing. Pick **Standard** or **Hard**, choose a section, and open an exercise. **History** shows your correct answers and accuracy on scored work.
+30 timed TOEFL iBT practice exercises across Reading, Listening, Speaking, and Writing. Pick **Standard** or **Hard**, choose a section, and open an exercise. **History** shows accuracy, and **Vocabulary** saves words and meanings in your browser.
 
 ![Practice Lab showing the section selector and Reading exercises](docs/dashboard.png)
 

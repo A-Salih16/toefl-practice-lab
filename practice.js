@@ -1,4 +1,5 @@
 import {tasks, practiceScore} from './practice-bank.js';
+import {vocabularyButton} from './vocabulary.js';
 
 const tasksById = new Map(tasks.map(task => [task.id, task]));
 const historyKey = 'toefl-task-history-v1';
@@ -62,7 +63,7 @@ export function setupPractice({page, controls, navigation, hosted, escapeHtml}) 
     const hint = speaking ? `Prompt ${index + 1} of ${task.items.length} · ${task.items[index].seconds}s to respond` :
       listening ? `${taskTime(task)} after the audio` : '';
     const clock = deadline === null ? '' : '<div class="clock"><span>Time left</span><output aria-label="Time left" aria-live="off"></output></div>';
-    controls.innerHTML = '<button data-drill-action="exit">Exit</button>' + clock +
+    controls.innerHTML = vocabularyButton + '<button data-drill-action="exit">Exit</button>' + clock +
       (listening || speaking ? '' : '<button class="primary" data-drill-action="submit">Submit</button>');
     page.innerHTML = `<div class="task-heading"><p class="overline">${task.section} · ${escapeHtml(task.title)}</p><h1>${escapeHtml(task.topic)}</h1>
       ${task.kind === 'writing' ? '' : `<p>${escapeHtml(task.prompt)}</p>`}${hint ? `<p class="subtle">${hint}</p>` : ''}</div>

@@ -1,6 +1,9 @@
 import {passages, modes, parsePassage, scoreAttempt} from './reading-bank.js';
 import {tasks} from './practice-bank.js';
 import {setupPractice, taskTime} from './practice.js';
+import {setupVocabulary, vocabularyButton} from './vocabulary.js';
+
+setupVocabulary();
 
 const page = document.querySelector('#reading-app');
 const controls = document.querySelector('#controls');
@@ -37,7 +40,7 @@ function saveDraft() {
 }
 
 function navigation() {
-  controls.innerHTML = '<button data-action="history">History</button>';
+  controls.innerHTML = vocabularyButton + '<button data-action="history">History</button>';
   if (archivePanel) archivePanel.hidden = view !== 'home';
 }
 
@@ -143,7 +146,7 @@ function renderExercise() {
       value="${escapeHtml(draft.answers[slot])}" placeholder="${'–'.repeat(ending.length)}"></span>`;
   }
   paragraph += escapeHtml(parts.at(-1));
-  controls.innerHTML = `<button data-action="save-exit">Save and exit</button>
+  controls.innerHTML = `${vocabularyButton}<button data-action="save-exit">Save and exit</button>
     ${draft.deadline === null ? '' : '<div class="clock"><span>Time left</span><output id="reading-clock" aria-label="Time left" aria-live="off"></output></div>'}
     <button class="primary" data-action="submit">Submit answers</button>`;
   page.innerHTML = `<div class="task-meta"><strong>Reading · Complete the Words</strong><span class="subtle">${modeNames[draft.mode]}</span></div>
